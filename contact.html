@@ -7,7 +7,7 @@
 <meta name="description" content="Payton's Playhouse: grant writing, nonprofit consulting, event production, weddings, travel planning, brand, social, video, websites and arts writing. Salt Lake City, Utah.">
 <meta property="og:title" content="Contact — Payton's Playhouse">
 <meta property="og:description" content="Payton's Playhouse: grant writing, nonprofit consulting, event production, weddings, travel planning, brand, social, video, websites and arts writing. Salt Lake City, Utah.">
-<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01MCAtNTAgMTAwIDEwMCI+PGNpcmNsZSByPSI1MCIgZmlsbD0iIzVBMEYxRSIvPjxwYXRoIGQ9Ik0wLTM4TDMtM0wzOCAwTDMgM0wwIDM4TC0zIDNMLTM4IDBMLTMtM1oiIGZpbGw9IiNFNkM4NzgiLz48L3N2Zz4K" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=DM+Mono:wght@400;500&amp;family=Gloock&amp;family=Instrument+Serif:ital@0;1&amp;family=Pinyon+Script&amp;family=Yellowtail&amp;display=swap">
@@ -121,12 +121,12 @@ input[type="date"]{min-width:0}
       <div style="background: #5A0F1E; color: #FBF4EC; border-radius: 24px; padding: 32px">
         <div style="font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #E6C878">BOX OFFICE</div>
         <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 14px">
-          <div><div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #F3D9DF">EMAIL</div><div style="font-family: Gloock, serif; font-size: 22px">[your email]</div></div>
+          <div data-setting-wrap><div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #F3D9DF">EMAIL</div><a data-setting="PUBLIC_EMAIL" data-setting-text href="contact.html" style="font-family: Gloock, serif; font-size: 22px; color: #FBF4EC; text-decoration: none; word-break: break-word">p8splayhouse@gmail.com</a></div>
           <div><div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #F3D9DF">BASED IN</div><div style="font-family: Gloock, serif; font-size: 22px">Salt Lake City, Utah</div><div style="font-size: 14.5px; color: #F3D9DF">Events across Utah &amp; Wyoming; grants and digital work anywhere.</div></div>
-          <div><div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #F3D9DF">HOURS</div><div style="font-family: Gloock, serif; font-size: 22px">[your office hours]</div></div>
+          <div data-setting-wrap><div style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #F3D9DF">HOURS</div><div data-setting="OFFICE_HOURS" data-setting-text style="font-family: Gloock, serif; font-size: 22px">Mon–Fri, 9 a.m.–5 p.m. MT</div></div>
           <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px">
-            <a href="https://instagram.com" style="text-decoration: none; color: #3E0913; background: #F6C9D3; border-radius: 999px; padding: 10px 18px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.12em">INSTAGRAM</a>
-            <a href="https://linkedin.com/in/payton-rhyan-ma-4b1236260" style="text-decoration: none; color: #3E0913; background: #F6C9D3; border-radius: 999px; padding: 10px 18px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.12em">LINKEDIN</a>
+            <a data-setting="INSTAGRAM" href="https://instagram.com" style="text-decoration: none; color: #3E0913; background: #F6C9D3; border-radius: 999px; padding: 10px 18px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.12em">INSTAGRAM</a>
+            <a data-setting="LINKEDIN" href="https://linkedin.com/in/payton-rhyan-ma-4b1236260" style="text-decoration: none; color: #3E0913; background: #F6C9D3; border-radius: 999px; padding: 10px 18px; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.12em">LINKEDIN</a>
           </div>
         </div>
       </div>
@@ -163,8 +163,71 @@ input[type="date"]{min-width:0}
   <div style="margin-top: 10px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #E6C878">LET'S PLAY! ✦ © 2026 PAYTON'S PLAYHOUSE</div>
 </footer>
 </div>
-<script src="js/config.js"></script>
-<script src="js/forms.js"></script>
-<script src="js/contact.js"></script>
+<script src="settings.js"></script>
+<script>
+
+(function () {
+  var D = { FORM_EMAIL: "p8splayhouse@gmail.com", PUBLIC_EMAIL: "", OFFICE_HOURS: "", INSTAGRAM: "", LINKEDIN: "", PHOTOS: {} };
+  var S = window.PLAYHOUSE_SETTINGS || {};
+  var P = window.PLAYHOUSE = {};
+  for (var k in D) P[k] = (S[k] !== undefined && S[k] !== null) ? S[k] : D[k];
+  P.PHOTOS = P.PHOTOS || {};
+  document.querySelectorAll("img[data-photo]").forEach(function (img) {
+    var v = (P.PHOTOS[img.getAttribute("data-photo")] || "").trim();
+    if (v) { var fb = img.src; img.onerror = function () { img.onerror = null; img.src = fb; }; img.src = v; }
+  });
+  document.querySelectorAll("[data-setting]").forEach(function (el) {
+    var key = el.getAttribute("data-setting"), v = (P[key] || "").trim();
+    var wrap = el.closest("[data-setting-wrap]");
+    if (!v) { if (wrap) wrap.hidden = true; else if (el.tagName === "A") el.hidden = true; return; }
+    if (el.tagName === "A") el.href = key === "PUBLIC_EMAIL" ? "mailto:" + v : v;
+    if (el.hasAttribute("data-setting-text")) el.textContent = v;
+  });
+  window.playhouseSend = async function (subject, fields) {
+    var to = (P.FORM_EMAIL || "").trim();
+    if (!to) throw new Error("The form isn't connected to an inbox yet. Please email Payton directly for now.");
+    var payload = Object.assign({ _subject: subject, _template: "table", _captcha: "false" }, fields);
+    var res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload)
+    });
+    var data = {}; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Something went wrong sending your message. Please try again.");
+    return data;
+  };
+  window.playhouseValidEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || ""); };
+})();
+
+(function () {
+  var formWrap = document.getElementById("c-form");
+  var sent = document.getElementById("c-sent");
+  var btn = document.getElementById("c-send");
+  var err = document.getElementById("c-err");
+  var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  function showErr(msg) { err.textContent = msg; err.hidden = !msg; }
+  document.getElementById("contact-form").addEventListener("submit", function (e) { e.preventDefault(); });
+  btn.addEventListener("click", async function () {
+    var name = val("c-name"), email = val("c-email");
+    if (!name || !playhouseValidEmail(email)) { showErr("Please add your name and a valid email so I can reach you."); return; }
+    showErr("");
+    btn.disabled = true; var label = btn.textContent; btn.textContent = "RINGING…";
+    try {
+      await playhouseSend("☎ New message from " + name + " (Drop me a line)", {
+        name: name, email: email, _replyto: email,
+        organization: val("c-org"), phone: val("c-phone"), stage: val("c-stage"),
+        date_or_deadline: val("c-date"), budget: val("c-budget"), heard_about: val("c-heard"),
+        message: val("c-msg")
+      });
+      formWrap.hidden = true; sent.hidden = false;
+      sent.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) { showErr(e.message); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  });
+  document.getElementById("c-reset").addEventListener("click", function () {
+    document.getElementById("contact-form").reset();
+    sent.hidden = true; formWrap.hidden = false;
+  });
+})();
+
+</script>
 </body>
 </html>

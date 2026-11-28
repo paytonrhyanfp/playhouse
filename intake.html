@@ -7,7 +7,7 @@
 <meta name="description" content="Payton's Playhouse: grant writing, nonprofit consulting, event production, weddings, travel planning, brand, social, video, websites and arts writing. Salt Lake City, Utah.">
 <meta property="og:title" content="Start Your Intake — Payton's Playhouse">
 <meta property="og:description" content="Payton's Playhouse: grant writing, nonprofit consulting, event production, weddings, travel planning, brand, social, video, websites and arts writing. Salt Lake City, Utah.">
-<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii01MCAtNTAgMTAwIDEwMCI+PGNpcmNsZSByPSI1MCIgZmlsbD0iIzVBMEYxRSIvPjxwYXRoIGQ9Ik0wLTM4TDMtM0wzOCAwTDMgM0wwIDM4TC0zIDNMLTM4IDBMLTMtM1oiIGZpbGw9IiNFNkM4NzgiLz48L3N2Zz4K" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=DM+Mono:wght@400;500&amp;family=Gloock&amp;family=Instrument+Serif:ital@0;1&amp;family=Pinyon+Script&amp;family=Yellowtail&amp;display=swap">
@@ -105,8 +105,236 @@ input[type="date"]{min-width:0}
   <div style="margin-top: 10px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: #E6C878">LET'S PLAY! ✦ © 2026 PAYTON'S PLAYHOUSE</div>
 </footer>
 </div>
-<script src="js/config.js"></script>
-<script src="js/forms.js"></script>
-<script src="js/intake.js"></script>
+<script src="settings.js"></script>
+<script>
+
+(function () {
+  var D = { FORM_EMAIL: "p8splayhouse@gmail.com", PUBLIC_EMAIL: "", OFFICE_HOURS: "", INSTAGRAM: "", LINKEDIN: "", PHOTOS: {} };
+  var S = window.PLAYHOUSE_SETTINGS || {};
+  var P = window.PLAYHOUSE = {};
+  for (var k in D) P[k] = (S[k] !== undefined && S[k] !== null) ? S[k] : D[k];
+  P.PHOTOS = P.PHOTOS || {};
+  document.querySelectorAll("img[data-photo]").forEach(function (img) {
+    var v = (P.PHOTOS[img.getAttribute("data-photo")] || "").trim();
+    if (v) { var fb = img.src; img.onerror = function () { img.onerror = null; img.src = fb; }; img.src = v; }
+  });
+  document.querySelectorAll("[data-setting]").forEach(function (el) {
+    var key = el.getAttribute("data-setting"), v = (P[key] || "").trim();
+    var wrap = el.closest("[data-setting-wrap]");
+    if (!v) { if (wrap) wrap.hidden = true; else if (el.tagName === "A") el.hidden = true; return; }
+    if (el.tagName === "A") el.href = key === "PUBLIC_EMAIL" ? "mailto:" + v : v;
+    if (el.hasAttribute("data-setting-text")) el.textContent = v;
+  });
+  window.playhouseSend = async function (subject, fields) {
+    var to = (P.FORM_EMAIL || "").trim();
+    if (!to) throw new Error("The form isn't connected to an inbox yet. Please email Payton directly for now.");
+    var payload = Object.assign({ _subject: subject, _template: "table", _captcha: "false" }, fields);
+    var res = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(to), {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload)
+    });
+    var data = {}; try { data = await res.json(); } catch (e) {}
+    if (!res.ok || String(data.success) === "false") throw new Error(data.message || "Something went wrong sending your message. Please try again.");
+    return data;
+  };
+  window.playhouseValidEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || ""); };
+})();
+
+const GROUPS = [
+  { name: 'The Stage Door', sub: 'arts & nonprofit consulting', bg: '#5A0F1E', fg: '#FBF4EC', services: [
+    { id: 'grant-writing', name: 'Grant Writing', blurb: 'A full proposal, researched, written and submitted.', intro: 'Let’s get your next proposal written and in on time.', qs: [
+      { t: 'area', label: 'What is your organization’s mission, in a sentence or two?' },
+      { t: 'text', label: 'Which grant or funder are you applying to, if you know?', ph: 'e.g. NEA Grants for Arts Projects' },
+      { t: 'date', label: 'When is the deadline?' },
+      { t: 'area', label: 'What project is this for, and roughly how much are you requesting?' },
+      { t: 'choice', label: 'Have you received this grant before?', opts: ['Yes', 'No', 'Not sure'] },
+      { t: 'area', label: 'What do you struggle with most when it comes to grant writing?' } ] },
+    { id: 'grant-editing', name: 'Grant Editing (Glow-Up)', blurb: 'A second set of eyes and a strategy memo on your draft.', intro: 'Send your draft my way and I’ll help it shine.', qs: [
+      { t: 'text', label: 'Which grant is this draft for?' },
+      { t: 'date', label: 'When is it due?' },
+      { t: 'choice', label: 'How far along is the draft?', opts: ['Rough notes', 'Full draft', 'Nearly final'] },
+      { t: 'choice', label: 'What kind of feedback would help most?', opts: ['Big-picture strategy', 'Line edits', 'Budget alignment', 'All of it'] },
+      { t: 'area', label: 'What part feels weakest to you right now?' } ] },
+    { id: 'grant-strategy', name: 'Grant Strategy & Advice', blurb: 'Find the right funders and build a grant calendar.', intro: 'Let’s map where your funding could come from.', qs: [
+      { t: 'area', label: 'Tell me about your organization: who you serve, your budget size and your team.' },
+      { t: 'choice', label: 'How are you set up?', opts: ['501(c)(3)', 'Fiscally sponsored', 'Government or school', 'Individual artist'] },
+      { t: 'area', label: 'Have you applied for grants before? How did it go?' },
+      { t: 'area', label: 'What are you hoping to fund in the next year?' },
+      { t: 'area', label: 'What feels most confusing about grants right now?' } ] },
+    { id: 'programs-systems', name: 'Program Design & Org Systems', blurb: 'Programs, workflows and structures that run smoothly.', intro: 'Let’s build something that works, and keeps working.', qs: [
+      { t: 'area', label: 'What program or system do you want to build or fix?' },
+      { t: 'area', label: 'What isn’t working today?' },
+      { t: 'text', label: 'Who’s on your team? (staff, volunteers, board)' },
+      { t: 'area', label: 'What would success look like a year from now?' },
+      { t: 'date', label: 'When would you like to start?' } ] } ] },
+  { name: 'The Main Stage', sub: 'events & travel', bg: '#F6C9D3', fg: '#5A0F1E', services: [
+    { id: 'event', name: 'Event Production & Run of Show', blurb: 'Galas, fundraisers, festivals and performances, cued to the minute.', intro: 'Tell me about your event and I’ll start writing the cues.', qs: [
+      { t: 'area', label: 'Tell me about your event: what it is, who it’s for and why it matters.' },
+      { t: 'date', label: 'Event date (if set)' },
+      { t: 'text', label: 'Where is it happening?', ph: 'Venue or city' },
+      { t: 'choice', label: 'Expected guest count', opts: ['Under 50', '50–150', '150–300', '300+'] },
+      { t: 'choice', label: 'What do you need most?', opts: ['Full production', 'Run of show only', 'Day-of calling', 'Not sure yet'] },
+      { t: 'area', label: 'What’s keeping you up at night about this event?' } ] },
+    { id: 'wedding', name: 'Wedding Planning & Advice', blurb: 'Advice hours, day-of coordination and partial planning.', intro: 'Congratulations! Let’s plan a day that feels like you.', qs: [
+      { t: 'area', label: 'Tell me about the two of you and the vibe you want for your day.' },
+      { t: 'date', label: 'Wedding date (or your best guess)' },
+      { t: 'text', label: 'Where are you getting married?', ph: 'Venue, city or still deciding' },
+      { t: 'choice', label: 'Guest count', opts: ['Elopement', 'Under 50', '50–150', '150+'] },
+      { t: 'choice', label: 'What kind of help are you looking for?', opts: ['Advice hour', 'Day-of coordination', 'Partial planning', 'Not sure yet'] },
+      { t: 'area', label: 'What’s already booked, and what feels most overwhelming?' } ] },
+    { id: 'travel', name: 'Travel & Trip Planning', blurb: 'Itineraries, bookings and a beautiful day-by-day guide.', intro: 'Pack your bags. Let’s plan the trip.', qs: [
+      { t: 'text', label: 'Where are you traveling to?', ph: 'Or where are you dreaming of?' },
+      { t: 'text', label: 'When, and for how long?' },
+      { t: 'text', label: 'Who’s going?', ph: 'Solo, couple, family, group of 8…' },
+      { t: 'choice', label: 'What kind of trip?', opts: ['Adventure', 'Relaxed', 'Arts & culture', 'Celebration', 'Group or work'] },
+      { t: 'choice', label: 'Budget per person', opts: ['Under $1,500', '$1,500–$3,500', '$3,500–$7,500', '$7,500+'] },
+      { t: 'area', label: 'Your must-dos, and your absolutely-nots?' } ] } ] },
+  { name: 'The Marquee', sub: 'brand & digital', bg: '#C9C3F0', fg: '#5A0F1E', services: [
+    { id: 'brand', name: 'Brand Creation & Management', blurb: 'Logo, palette, type and a brand guide you’ll use.', intro: 'Let’s give your work a look people remember.', qs: [
+      { t: 'area', label: 'Tell me about your business or project.' },
+      { t: 'choice', label: 'Starting fresh or refreshing?', opts: ['Brand new', 'Refreshing an existing brand', 'Ongoing brand management'] },
+      { t: 'text', label: 'Three words you want people to feel when they see your brand' },
+      { t: 'area', label: 'Brands you love, and why?' },
+      { t: 'choice', label: 'What do you need?', opts: ['Logo', 'Colors & fonts', 'Brand guide', 'Templates', 'All of it'] } ] },
+    { id: 'social', name: 'Social Media Planning & Management', blurb: 'Content plans, curating, captions and posting.', intro: 'Let’s make your feed feel like opening night.', qs: [
+      { t: 'text', label: 'Which platforms are you on? Share your handles.' },
+      { t: 'area', label: 'What are your goals for social media?' },
+      { t: 'area', label: 'Who is your ideal follower?' },
+      { t: 'choice', label: 'What kind of help?', opts: ['A content plan', 'Curating & posting', 'Full account management'] },
+      { t: 'area', label: 'What’s hardest about social media for you right now?' } ] },
+    { id: 'video', name: 'Video Content & Editing', blurb: 'Reels, recaps, promos and interviews, edited and captioned.', intro: 'Lights, camera… let’s talk video.', qs: [
+      { t: 'choice', label: 'What kind of video?', opts: ['Reels or TikToks', 'Event recap', 'Promo', 'Interview or documentary'] },
+      { t: 'choice', label: 'Do you already have footage?', opts: ['Yes, edit what I have', 'No, I need shooting too', 'A little of both'] },
+      { t: 'text', label: 'Where will the video live?', ph: 'Instagram, website, a gala screen…' },
+      { t: 'text', label: 'How many videos, and by when?' },
+      { t: 'text', label: 'Link to a video whose style you love (optional)' } ] },
+    { id: 'web', name: 'Websites, Event Sites & Invitations', blurb: 'Wedding and event websites, invitation suites and small-business sites.', intro: 'Let’s build your corner of the internet.', qs: [
+      { t: 'choice', label: 'What are we making?', opts: ['Event website', 'Wedding website + invitations', 'Invitation suite only', 'Business or portfolio site'] },
+      { t: 'area', label: 'Tell me about the event or business.' },
+      { t: 'text', label: 'Key dates', ph: 'Event date, launch date, mail-by date' },
+      { t: 'choice', label: 'Must-have features', opts: ['RSVP', 'Registry', 'Tickets', 'Photo gallery', 'Booking or contact form'] },
+      { t: 'area', label: 'Look and feel: share words, colors or links you love.' } ] } ] },
+  { name: 'Front Row', sub: 'writing', bg: '#E89AAE', fg: '#3E0913', services: [
+    { id: 'writing', name: 'Reviews, Journalism & Copywriting', blurb: 'Performing arts reviews, features, program notes and web copy.', intro: 'Let’s find the right words.', qs: [
+      { t: 'choice', label: 'What do you need?', opts: ['Performing arts review', 'Feature or profile', 'Copywriting', 'Program notes'] },
+      { t: 'area', label: 'Tell me about the publication, show or organization.' },
+      { t: 'text', label: 'Deadline or performance dates' },
+      { t: 'text', label: 'Word count or scope' },
+      { t: 'text', label: 'Rate or budget' } ] } ] }
+];
+
+(function () {
+  var INP = "font: 16px Archivo, sans-serif; padding: 12px 14px; min-height: 46px; box-sizing: border-box; border: 1.5px solid #E2B7C2; border-radius: 12px; background: #FBF4EC; color: #3A0A14; width: 100%";
+  var LBL = "font-weight: 600; font-size: 15px";
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var state = { sel: null, sent: false };
+  var all = {};
+  GROUPS.forEach(function (g) { g.services.forEach(function (s) { all[s.id] = s; }); });
+  var hash = (location.hash || "").replace("#", "");
+  if (all[hash]) state.sel = hash;
+  var mount = document.getElementById("intake-mount");
+
+  function renderTiles() {
+    GROUPS.forEach(function (g, gi) {
+      var grid = document.querySelector('[data-tiles="' + gi + '"]');
+      grid.innerHTML = g.services.map(function (s) {
+        var on = s.id === state.sel;
+        return '<a href="#' + s.id + '" data-pick="' + s.id + '" aria-pressed="' + on + '" style="display: block; text-decoration: none; text-align: left; cursor: pointer; min-height: 120px; padding: 20px 22px; border-radius: 18px; border: ' + (on ? '3px solid #C9A24A' : '1.5px solid rgba(90,15,30,0.18)') + '; background: ' + g.bg + '; color: ' + g.fg + '; box-shadow: ' + (on ? '0 10px 0 -4px rgba(90,15,30,0.25)' : 'none') + '">' +
+          '<span style="display: block; font-family: Gloock, serif; font-size: 23px; line-height: 1.15">' + esc(s.name) + '</span>' +
+          '<span style="display: block; margin-top: 6px; font-size: 14.5px; line-height: 1.45">' + esc(s.blurb) + '</span>' +
+          (on ? '<span style="display: inline-block; margin-top: 12px; background: #C9A24A; color: #3E0913; font-family: \'DM Mono\', monospace; font-size: 11px; letter-spacing: 0.14em; padding: 5px 12px; border-radius: 999px">✓ SELECTED</span>' : '') +
+          '</a>';
+      }).join("");
+    });
+  }
+
+  function field(q, i, cur) {
+    var id = "q-" + cur.id + "-" + i;
+    if (q.t === "choice") {
+      return '<fieldset style="border: 0; margin: 0; padding: 0"><legend style="' + LBL + '; padding: 0; margin-bottom: 8px">' + esc(q.label) + '</legend><div style="display: flex; flex-wrap: wrap; gap: 8px">' +
+        q.opts.map(function (o) { return '<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 16px; border: 1.5px solid #E2B7C2; border-radius: 999px; background: #FBF4EC; font-size: 15px; cursor: pointer"><input type="radio" name="' + id + '" value="' + esc(o) + '" data-q="' + esc(q.label) + '" style="accent-color: #5A0F1E">' + esc(o) + '</label>'; }).join("") +
+        '</div></fieldset>';
+    }
+    var lab = '<label for="' + id + '" style="' + LBL + '">' + esc(q.label) + '</label>';
+    if (q.t === "area") return lab + '<textarea id="' + id + '" data-q="' + esc(q.label) + '" rows="4" placeholder="' + esc(q.ph || "") + '" style="' + INP + '; min-height: 0; resize: vertical"></textarea>';
+    if (q.t === "date") return lab + '<input id="' + id + '" data-q="' + esc(q.label) + '" type="date" style="' + INP + '; max-width: 260px">';
+    return lab + '<input id="' + id + '" data-q="' + esc(q.label) + '" type="text" placeholder="' + esc(q.ph || "") + '" style="' + INP + '">';
+  }
+
+  function about(id, label, type, ac) {
+    return '<div style="display: flex; flex-direction: column; gap: 6px"><label for="' + id + '" style="font-weight: 600; font-size: 14px">' + label + '</label><input id="' + id + '" type="' + type + '"' + (ac ? ' autocomplete="' + ac + '"' : '') + ' style="' + INP + '"></div>';
+  }
+
+  function renderForm() {
+    var cur = all[state.sel];
+    if (!cur) {
+      mount.innerHTML = '<div style="border: 2px dashed #E89AAE; border-radius: 24px; padding: 48px 32px; text-align: center; background: #FFFFFF"><div style="font-family: Yellowtail, cursive; font-size: 46px; color: #B01C2A">Your form appears here</div><p style="margin: 6px 0 0; color: #6B3341">Pick a service above to see the questions for it.</p></div>';
+      return;
+    }
+    mount.innerHTML =
+      '<form id="intake-form" novalidate style="background: #FFFFFF; border-radius: 24px; padding: clamp(24px, 4vw, 48px); box-shadow: 0 0 0 1.5px #E89AAE, 0 18px 0 -8px rgba(90,15,30,0.12)">' +
+      '<div style="font-family: \'DM Mono\', monospace; font-size: 13px; letter-spacing: 0.16em; color: #B01C2A">STEP 2 · TELL ME MORE</div>' +
+      '<h2 style="margin: 8px 0 0; font-family: Gloock, serif; font-weight: 400; font-size: 44px; line-height: 1.05">' + esc(cur.name) + '</h2>' +
+      '<p style="margin: 6px 0 0; color: #6B3341">' + esc(cur.intro) + '</p>' +
+      '<h3 style="margin: 32px 0 14px; font-family: Gloock, serif; font-weight: 400; font-size: 26px">About you</h3>' +
+      '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">' +
+        about("i-name", "Your name *", "text", "name") + about("i-email", "Email *", "email", "email") +
+        about("i-phone", "Phone (optional)", "tel", "tel") + about("i-org", "Organization or business (optional)", "text", "organization") +
+        '<div style="display: flex; flex-direction: column; gap: 6px"><label for="i-contact" style="font-weight: 600; font-size: 14px">Best way to reach you</label><select id="i-contact" style="' + INP + '"><option>Email</option><option>Phone call</option><option>Text message</option></select></div>' +
+        about("i-heard", "How did you hear about me?", "text") +
+      '</div>' +
+      '<h3 style="margin: 36px 0 14px; font-family: Gloock, serif; font-weight: 400; font-size: 26px">About your project</h3>' +
+      '<div style="display: flex; flex-direction: column; gap: 20px">' +
+        cur.qs.map(function (q, i) { return '<div style="display: flex; flex-direction: column; gap: 8px">' + field(q, i, cur) + '</div>'; }).join("") +
+      '</div>' +
+      '<p id="i-err" role="alert" hidden style="margin: 24px 0 0; padding: 12px 16px; border-radius: 12px; background: #FDE7EA; color: #8E1A2C; font-weight: 600"></p>' +
+      '<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">' +
+        '<button type="submit" id="i-submit" style="background: #5A0F1E; color: #FBF4EC; border: 0; border-radius: 999px; padding: 16px 32px; min-height: 48px; font-family: \'DM Mono\', monospace; font-size: 14px; letter-spacing: 0.14em; cursor: pointer">SUBMIT ✦</button>' +
+        '<span style="font-size: 14px; color: #6B3341">I\'ll reach out within two business days.</span>' +
+      '</div></form>';
+    document.getElementById("intake-form").addEventListener("submit", function (e) { e.preventDefault(); submit(cur); });
+  }
+
+  async function submit(cur) {
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var err = document.getElementById("i-err"), btn = document.getElementById("i-submit");
+    var name = v("i-name"), email = v("i-email");
+    if (!name || !playhouseValidEmail(email)) { err.textContent = "Please add your name and a valid email so I can reach you."; err.hidden = false; return; }
+    err.hidden = true;
+    var fields = { service: cur.name, name: name, email: email, _replyto: email, phone: v("i-phone"), organization: v("i-org"), best_contact: v("i-contact"), heard_about: v("i-heard") };
+    var form = document.getElementById("intake-form");
+    cur.qs.forEach(function (q, i) {
+      var id = "q-" + cur.id + "-" + i, ans = "";
+      if (q.t === "choice") { var c = form.querySelector('input[name="' + id + '"]:checked'); ans = c ? c.value : ""; }
+      else ans = document.getElementById(id).value.trim();
+      fields[(i + 1) + ". " + q.label] = ans || "—";
+    });
+    btn.disabled = true; btn.textContent = "SENDING…";
+    try {
+      await playhouseSend("✦ New " + cur.name + " intake from " + name, fields);
+      var first = name.split(" ")[0];
+      mount.innerHTML = '<div style="background: #5A0F1E; color: #FBF4EC; border-radius: 24px; padding: 56px 32px; text-align: center; box-shadow: 0 0 0 10px #FBF4EC, 0 0 0 12px #C9A24A"><div style="font-family: Yellowtail, cursive; font-size: 68px; color: #F6C9D3">Bravo, ' + esc(first) + '!</div><p style="margin: 8px auto 0; max-width: 560px; font-family: Gloock, serif; font-size: 26px; line-height: 1.25">Your ' + esc(cur.name) + ' intake is in. I\'ll reach out at ' + esc(email) + ' within two business days.</p><button type="button" id="i-again" style="margin-top: 26px; background: #C9A24A; color: #3E0913; border: 0; border-radius: 999px; padding: 15px 28px; min-height: 46px; font-family: \'DM Mono\', monospace; font-size: 13px; letter-spacing: 0.14em; cursor: pointer">START ANOTHER INTAKE</button></div>';
+      mount.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("i-again").addEventListener("click", function () { state.sel = null; history.replaceState(null, "", location.pathname); renderTiles(); renderForm(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    } catch (e) {
+      err.textContent = e.message; err.hidden = false; btn.disabled = false; btn.textContent = "SUBMIT ✦";
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pick]");
+    if (!b) return;
+    e.preventDefault();
+    state.sel = b.getAttribute("data-pick");
+    history.replaceState(null, "", "#" + state.sel);
+    renderTiles(); renderForm();
+    mount.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (all[h] && h !== state.sel) { state.sel = h; renderTiles(); renderForm(); } });
+  renderTiles(); renderForm();
+  if (state.sel) setTimeout(function () { mount.scrollIntoView({ block: "start" }); }, 300);
+})();
+
+</script>
 </body>
 </html>

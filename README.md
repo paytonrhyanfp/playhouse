@@ -1,23 +1,26 @@
 # Payton's Playhouse — Let's Play! ✦
 
-Static website for Payton's Playhouse. Plain HTML, CSS and JavaScript. No build step.
+Static website for Payton's Playhouse. Plain HTML. No build step, no folders needed.
 
-## Pages
-| File | Page |
+## Files (all at the top level of the repo)
+| File | What it is |
 | --- | --- |
+| `settings.js` | **Your email, office hours, social links and photo file names. Edit this one.** |
 | `index.html` | Home |
 | `services.html` | The Program (services, FAQ, Box Office: Booking & Payments) |
 | `portfolio.html` | Portfolio, About, writing clips, commissions |
 | `contact.html` | Drop me a line (rotary phone + contact form) |
-| `intake.html` | Pick your show: per-service intake forms (`intake.html#writing` preselects a service) |
+| `intake.html` | Pick your show: per-service intake forms (`intake.html#writing` opens one directly) |
 | `404.html` | Lost backstage |
+| `render.yaml` | Render settings |
 
-## Edit things
-- **Form inbox:** set `FORM_EMAIL` in `js/config.js`. Forms are delivered by FormSubmit (free). The first submission sends you an activation email; click it once.
-- **Photos:** put images in `images/` and replace `images/placeholder.svg` in the `<img src="...">` you want to change.
-- **Intake questions:** edit the `GROUPS` list at the top of `js/intake.js`.
+## Photos
+1. Upload the photo to the top level of this repo (Add file → Upload files).
+2. Open `settings.js`, click the pencil, and type the exact file name next to the right slot, e.g. `"portrait": "payton-portrait.jpg",`
+3. Commit. Render redeploys in about a minute.
 
-## Hosting on Render
-Render → New → Static Site → connect this repo. Build command: leave blank (or `echo ok`). Publish directory: `.`
-Or use **New → Blueprint**, which reads `render.yaml`.
-Add your custom domain under the site's Settings → Custom Domains.
+## Forms
+Forms are emailed through FormSubmit to `FORM_EMAIL` in `settings.js`. The first submission sends an "Activate Form" email; click it once.
+
+## Render
+New → Blueprint (reads `render.yaml`), or New → Static Site with a blank build command and publish directory `.`.
